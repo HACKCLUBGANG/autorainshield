@@ -1,13 +1,1777 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <title>Working</title>
-  </head>
-  <body>
-    <p>TEST123123</p>
-      <h1 class="text-blue-500"text-center" >Hi! ABMPS </h1>
-        <p>test 123 456 </p>
-    </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>SmartPlant Canopy</title>
+
+  <style>
+
+    /* =====================================================
+       GLOBAL
+    ===================================================== */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background: #07110d;
+      color: #eef8f1;
+      min-height: 100vh;
+    }
+
+
+    /* =====================================================
+       NAVBAR
+    ===================================================== */
+
+    nav {
+      height: 72px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 5%;
+
+      border-bottom:
+        1px solid rgba(255,255,255,0.08);
+
+      background:
+        rgba(7,17,13,0.9);
+    }
+
+
+    .logo {
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+
+      border-radius: 12px;
+
+      background: #b7f36b;
+      color: #07110d;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 21px;
+    }
+
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+
+      gap: 20px;
+    }
+
+
+    .online {
+      display: flex;
+      align-items: center;
+
+      gap: 8px;
+
+      font-size: 13px;
+
+      color: #9db5a5;
+    }
+
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+
+      background: #72e68b;
+
+      border-radius: 50%;
+
+      box-shadow:
+        0 0 12px #72e68b;
+    }
+
+
+    /* =====================================================
+       MAIN
+    ===================================================== */
+
+    main {
+      width: 90%;
+      max-width: 1400px;
+
+      margin: auto;
+
+      padding: 45px 0;
+    }
+
+
+    .header {
+      display: flex;
+
+      justify-content: space-between;
+      align-items: flex-end;
+
+      margin-bottom: 35px;
+    }
+
+
+    .header h1 {
+      font-size:
+        clamp(30px, 4vw, 52px);
+
+      letter-spacing: -2px;
+    }
+
+
+    .header p {
+      color: #8fa79a;
+
+      margin-top: 10px;
+
+      font-size: 15px;
+    }
+
+
+    .device {
+      background: #0d1d15;
+
+      border:
+        1px solid rgba(255,255,255,0.08);
+
+      padding: 12px 17px;
+
+      border-radius: 14px;
+
+      font-size: 13px;
+
+      color: #9eb3a5;
+    }
+
+
+    .device strong {
+      color: #b7f36b;
+    }
+
+
+    /* =====================================================
+       SENSOR GRID
+    ===================================================== */
+
+    .sensor-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(4, 1fr);
+
+      gap: 16px;
+
+      margin-bottom: 18px;
+    }
+
+
+    .card {
+      background:
+        linear-gradient(
+          145deg,
+          #0e2117,
+          #0a1711
+        );
+
+      border:
+        1px solid rgba(255,255,255,0.07);
+
+      border-radius: 20px;
+
+      padding: 23px;
+    }
+
+
+    .sensor-card {
+      min-height: 150px;
+    }
+
+
+    .sensor-top {
+      display: flex;
+
+      justify-content: space-between;
+
+      color: #8fa79a;
+
+      font-size: 13px;
+    }
+
+
+    .sensor-icon {
+      font-size: 20px;
+    }
+
+
+    .value {
+      margin-top: 20px;
+
+      font-size: 32px;
+
+      font-weight: 700;
+
+      letter-spacing: -1px;
+    }
+
+
+    .unit {
+      font-size: 15px;
+
+      color: #8fa79a;
+
+      font-weight: 400;
+    }
+
+
+    .status {
+      margin-top: 8px;
+
+      font-size: 12px;
+
+      color: #72e68b;
+    }
+
+
+    /* =====================================================
+       MAIN GRID
+    ===================================================== */
+
+    .main-grid {
+      display: grid;
+
+      grid-template-columns:
+        1.3fr 0.7fr;
+
+      gap: 18px;
+    }
+
+
+    .section-title {
+      font-size: 16px;
+
+      margin-bottom: 20px;
+    }
+
+
+    /* =====================================================
+       PLANT VISUALIZATION
+    ===================================================== */
+
+    .plant-card {
+      min-height: 480px;
+
+      position: relative;
+
+      overflow: hidden;
+    }
+
+
+    .plant-area {
+      height: 390px;
+
+      position: relative;
+
+      overflow: hidden;
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: flex-end;
+
+      background:
+        radial-gradient(
+          circle at 50% 70%,
+          rgba(121, 232, 139, 0.10),
+          transparent 45%
+        );
+    }
+
+
+    /* =====================================================
+       GROUND
+    ===================================================== */
+
+    .ground {
+      position: absolute;
+
+      bottom: 25px;
+
+      width: 70%;
+
+      height: 35px;
+
+      border-radius: 50%;
+
+      background: #13271b;
+
+      border:
+        1px solid rgba(183,243,107,0.12);
+    }
+
+
+    /* =====================================================
+       POT
+    ===================================================== */
+
+    .pot {
+      position: absolute;
+
+      bottom: 48px;
+
+      width: 95px;
+      height: 85px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #a86f4c,
+          #74442f
+        );
+
+      clip-path:
+        polygon(
+          8% 0,
+          92% 0,
+          76% 100%,
+          24% 100%
+        );
+
+      z-index: 4;
+    }
+
+
+    /* =====================================================
+       SOIL
+    ===================================================== */
+
+    .soil {
+      position: absolute;
+
+      top: -4px;
+      left: 5px;
+
+      width: 85px;
+      height: 22px;
+
+      border-radius: 50%;
+
+      background: #36251c;
+
+      box-shadow:
+        inset 0 3px 4px
+        rgba(0,0,0,0.3);
+    }
+
+
+    /* =====================================================
+       PLANT
+    ===================================================== */
+
+    .plant {
+      position: absolute;
+
+      bottom: 115px;
+
+      width: 180px;
+      height: 210px;
+
+      z-index: 3;
+
+      animation:
+        plantSway
+        5s
+        ease-in-out
+        infinite;
+    }
+
+
+    /* STEM */
+
+    .stem {
+      position: absolute;
+
+      left: 86px;
+
+      bottom: 0;
+
+      width: 9px;
+
+      height: 180px;
+
+      border-radius: 10px;
+
+      background:
+        linear-gradient(
+          90deg,
+          #3d9d4c,
+          #75dc78
+        );
+    }
+
+
+    /* LEAVES */
+
+    .leaf {
+      position: absolute;
+
+      width: 75px;
+
+      height: 38px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #8be37d,
+          #4caf5c
+        );
+
+      border-radius:
+        100% 0
+        100% 0;
+
+      box-shadow:
+        0 8px 15px
+        rgba(50,150,70,0.12);
+    }
+
+
+    /* LOWER LEAVES */
+
+    .leaf-left {
+      left: 20px;
+
+      bottom: 60px;
+
+      transform:
+        rotate(-25deg);
+    }
+
+
+    .leaf-right {
+      right: 15px;
+
+      bottom: 85px;
+
+      transform:
+        rotate(25deg)
+        scaleX(-1);
+    }
+
+
+    /* UPPER LEAVES */
+
+    .leaf-top-left {
+      left: 35px;
+
+      bottom: 130px;
+
+      transform:
+        rotate(-35deg);
+    }
+
+
+    .leaf-top-right {
+      right: 30px;
+
+      bottom: 145px;
+
+      transform:
+        rotate(35deg)
+        scaleX(-1);
+    }
+
+
+    /* =====================================================
+       CANOPY STRUCTURE
+    ===================================================== */
+
+    .canopy-structure {
+
+      position: absolute;
+
+      top: 35px;
+
+      width: 350px;
+
+      height: 130px;
+
+      z-index: 10;
+
+      transform-origin:
+        50% 100%;
+
+      transition:
+        transform
+        1s
+        cubic-bezier(
+          0.22,
+          1,
+          0.36,
+          1
+        );
+    }
+
+
+    /* =====================================================
+       CANOPY ROOF
+    ===================================================== */
+
+    .canopy-roof {
+
+      position: absolute;
+
+      top: 0;
+
+      left: 0;
+
+      width: 350px;
+
+      height: 85px;
+
+      border-radius:
+        175px 175px
+        20px 20px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #c9f77d,
+          #91d957
+        );
+
+      border:
+        2px solid
+        rgba(255,255,255,0.15);
+
+      box-shadow:
+
+        0 20px 40px
+        rgba(100,220,100,0.12),
+
+        inset 0 2px 5px
+        rgba(255,255,255,0.25);
+    }
+
+
+    /* =====================================================
+       SOLAR PANEL
+    ===================================================== */
+
+    .solar-panel {
+
+      position: absolute;
+
+      left: 50%;
+
+      top: 15px;
+
+      transform:
+        translateX(-50%);
+
+      width: 210px;
+
+      height: 45px;
+
+      border-radius: 8px;
+
+      display: grid;
+
+      grid-template-columns:
+        repeat(4, 1fr);
+
+      gap: 2px;
+
+      padding: 5px;
+
+      background:
+        #183b46;
+
+      border:
+        1px solid
+        rgba(255,255,255,0.2);
+
+      box-shadow:
+        inset 0 0 15px
+        rgba(0,200,255,0.15);
+    }
+
+
+    .solar-panel span {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 11px;
+
+      color:
+        rgba(160,230,255,0.8);
+
+      border:
+        1px solid
+        rgba(120,210,255,0.25);
+    }
+
+
+    /* =====================================================
+       CANOPY HINGE
+    ===================================================== */
+
+    .canopy-hinge {
+
+      position: absolute;
+
+      bottom: 0;
+
+      left: 50%;
+
+      transform:
+        translateX(-50%);
+
+      width: 20px;
+
+      height: 20px;
+
+      border-radius: 50%;
+
+      background:
+        #6ca844;
+
+      border:
+        3px solid
+        #b7f36b;
+
+      box-shadow:
+        0 0 15px
+        rgba(183,243,107,0.5);
+    }
+
+
+    /* =====================================================
+       OPEN CANOPY STATE
+    ===================================================== */
+
+    .canopy-structure.open {
+
+      transform:
+        translateY(-45px)
+        rotate(-12deg);
+    }
+
+
+    /* =====================================================
+       CANOPY STATUS LABEL
+    ===================================================== */
+
+    .canopy-label {
+
+      position: absolute;
+
+      top: 180px;
+
+      left: 50%;
+
+      transform:
+        translateX(-50%);
+
+      padding:
+        8px 14px;
+
+      border-radius: 20px;
+
+      background:
+        rgba(7,17,13,0.9);
+
+      border:
+        1px solid
+        rgba(255,255,255,0.1);
+
+      font-size: 12px;
+
+      color:
+        #b7f36b;
+
+      z-index: 20;
+
+      white-space: nowrap;
+    }
+
+
+    /* =====================================================
+       PLANT MOVEMENT
+    ===================================================== */
+
+    @keyframes plantSway {
+
+      0% {
+        transform:
+          rotate(-1deg);
+      }
+
+      50% {
+        transform:
+          rotate(1.5deg);
+      }
+
+      100% {
+        transform:
+          rotate(-1deg);
+      }
+
+    }
+
+
+    /* =====================================================
+       SIDE PANEL
+    ===================================================== */
+
+    .side {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 18px;
+    }
+
+
+    .canopy-status {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+    }
+
+
+    .big-status {
+
+      font-size: 32px;
+
+      font-weight: 700;
+
+      margin-top: 15px;
+    }
+
+
+    .badge {
+
+      padding:
+        7px 12px;
+
+      border-radius: 30px;
+
+      font-size: 12px;
+
+      background:
+        rgba(114,230,139,0.12);
+
+      color:
+        #72e68b;
+    }
+
+
+    /* =====================================================
+       RECOMMENDATIONS
+    ===================================================== */
+
+    .recommendation {
+
+      line-height: 1.6;
+
+      color: #a8bcae;
+
+      font-size: 14px;
+    }
+
+
+    .recommendation strong {
+
+      color:
+        #eef8f1;
+    }
+
+
+    /* =====================================================
+       PROGRESS BAR
+    ===================================================== */
+
+    .progress {
+
+      height: 7px;
+
+      background:
+        #18291f;
+
+      border-radius: 10px;
+
+      overflow: hidden;
+
+      margin-top: 12px;
+    }
+
+
+    .progress-fill {
+
+      height: 100%;
+
+      width: 72%;
+
+      background:
+        #b7f36b;
+
+      border-radius: 10px;
+
+      transition:
+        width
+        0.5s
+        ease;
+    }
+
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+
+    .controls {
+
+      display: flex;
+
+      gap: 10px;
+
+      margin-top: 20px;
+    }
+
+
+    button {
+
+      flex: 1;
+
+      border: none;
+
+      padding: 12px;
+
+      border-radius: 12px;
+
+      cursor: pointer;
+
+      font-weight: 600;
+
+      background:
+        #b7f36b;
+
+      color:
+        #07110d;
+
+      transition:
+        transform
+        0.2s,
+        opacity
+        0.2s;
+    }
+
+
+    button:hover {
+
+      transform:
+        translateY(-2px);
+
+      opacity:
+        0.9;
+    }
+
+
+    button.secondary {
+
+      background:
+        #18291f;
+
+      color:
+        #d9e8de;
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 900px) {
+
+      .sensor-grid {
+
+        grid-template-columns:
+          repeat(2, 1fr);
+      }
+
+
+      .main-grid {
+
+        grid-template-columns:
+          1fr;
+      }
+
+
+      .header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 20px;
+      }
+
+    }
+
+
+    @media (max-width: 550px) {
+
+      .sensor-grid {
+
+        grid-template-columns:
+          1fr;
+      }
+
+
+      main {
+
+        width: 94%;
+      }
+
+
+      .nav-right .online {
+
+        display: none;
+      }
+
+
+      .canopy-structure {
+
+        transform:
+          scale(0.8);
+
+        transform-origin:
+          bottom center;
+      }
+
+
+      .canopy-structure.open {
+
+        transform:
+          translateY(-45px)
+          rotate(-12deg)
+          scale(0.8);
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <!-- =====================================================
+       NAVIGATION
+  ===================================================== -->
+
+  <nav>
+
+    <div class="logo">
+
+      <div class="logo-icon">
+        🌱
+      </div>
+
+      SmartPlant Canopy
+
+    </div>
+
+
+    <div class="nav-right">
+
+      <div class="online">
+
+        <div class="online-dot"></div>
+
+        ESP32 Online
+
+      </div>
+
+
+      <div class="device">
+
+        Device ID:
+
+        <strong>
+          SPC-001
+        </strong>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+
+
+  <!-- =====================================================
+       MAIN CONTENT
+  ===================================================== -->
+
+  <main>
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+      <div>
+
+        <h1>
+          Plant Overview
+        </h1>
+
+        <p>
+          Real-time environmental monitoring and adaptive canopy control.
+        </p>
+
+      </div>
+
+
+      <div class="device">
+
+        Last updated:
+
+        <strong id="time">
+          Just now
+        </strong>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SENSOR CARDS
+    ===================================================== -->
+
+    <div class="sensor-grid">
+
+
+      <!-- SOIL MOISTURE -->
+
+      <div class="card sensor-card">
+
+        <div class="sensor-top">
+
+          Soil Moisture
+
+          <span class="sensor-icon">
+            💧
+          </span>
+
+        </div>
+
+
+        <div class="value">
+
+          <span id="moisture">
+            72
+          </span>
+
+          <span class="unit">
+            %
+          </span>
+
+        </div>
+
+
+        <div class="status">
+
+          ● Optimal moisture
+
+        </div>
+
+      </div>
+
+
+
+      <!-- TEMPERATURE -->
+
+      <div class="card sensor-card">
+
+        <div class="sensor-top">
+
+          Temperature
+
+          <span class="sensor-icon">
+            🌡️
+          </span>
+
+        </div>
+
+
+        <div class="value">
+
+          <span id="temperature">
+            29
+          </span>
+
+          <span class="unit">
+            °C
+          </span>
+
+        </div>
+
+
+        <div class="status">
+
+          ● Normal range
+
+        </div>
+
+      </div>
+
+
+
+      <!-- HUMIDITY -->
+
+      <div class="card sensor-card">
+
+        <div class="sensor-top">
+
+          Humidity
+
+          <span class="sensor-icon">
+            💦
+          </span>
+
+        </div>
+
+
+        <div class="value">
+
+          <span id="humidity">
+            68
+          </span>
+
+          <span class="unit">
+            %
+          </span>
+
+        </div>
+
+
+        <div class="status">
+
+          ● Comfortable
+
+        </div>
+
+      </div>
+
+
+
+      <!-- BATTERY -->
+
+      <div class="card sensor-card">
+
+        <div class="sensor-top">
+
+          Solar Battery
+
+          <span class="sensor-icon">
+            ☀️
+          </span>
+
+        </div>
+
+
+        <div class="value">
+
+          <span id="battery">
+            84
+          </span>
+
+          <span class="unit">
+            %
+          </span>
+
+        </div>
+
+
+        <div class="status">
+
+          ● Charging normally
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN GRID
+    ===================================================== -->
+
+    <div class="main-grid">
+
+
+      <!-- ===================================================
+           PLANT VISUALIZATION
+      =================================================== -->
+
+      <div class="card plant-card">
+
+
+        <div class="section-title">
+
+          Live Canopy Visualization
+
+        </div>
+
+
+
+        <div class="plant-area">
+
+
+          <!-- CANOPY -->
+
+          <div
+            class="canopy-structure open"
+            id="canopy"
+          >
+
+
+            <!-- ROOF -->
+
+            <div class="canopy-roof">
+
+
+              <!-- SOLAR PANEL -->
+
+              <div class="solar-panel">
+
+                <span>
+                  ☀
+                </span>
+
+                <span>
+                  ☀
+                </span>
+
+                <span>
+                  ☀
+                </span>
+
+                <span>
+                  ☀
+                </span>
+
+              </div>
+
+
+            </div>
+
+
+            <!-- HINGE -->
+
+            <div class="canopy-hinge"></div>
+
+
+          </div>
+
+
+
+          <!-- CANOPY STATUS -->
+
+          <div class="canopy-label">
+
+            Canopy:
+
+            <strong id="canopyText">
+              OPEN
+            </strong>
+
+          </div>
+
+
+
+          <!-- PLANT -->
+
+          <div class="plant">
+
+
+            <!-- STEM -->
+
+            <div class="stem"></div>
+
+
+            <!-- LEAVES -->
+
+            <div class="leaf leaf-left"></div>
+
+            <div class="leaf leaf-right"></div>
+
+            <div class="leaf leaf-top-left"></div>
+
+            <div class="leaf leaf-top-right"></div>
+
+
+          </div>
+
+
+
+          <!-- POT -->
+
+          <div class="pot">
+
+            <div class="soil"></div>
+
+          </div>
+
+
+
+          <!-- GROUND -->
+
+          <div class="ground"></div>
+
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ===================================================
+           SIDE PANEL
+      =================================================== -->
+
+      <div class="side">
+
+
+        <!-- CANOPY STATUS -->
+
+        <div class="card">
+
+
+          <div class="canopy-status">
+
+
+            <div>
+
+              <div class="section-title">
+
+                Canopy Status
+
+              </div>
+
+
+              <div
+                class="big-status"
+                id="status"
+              >
+
+                OPEN
+
+              </div>
+
+            </div>
+
+
+            <div class="badge">
+
+              AUTO MODE
+
+            </div>
+
+
+          </div>
+
+
+
+          <!-- CONTROLS -->
+
+          <div class="controls">
+
+
+            <button
+              onclick="openCanopy()"
+            >
+
+              Open
+
+            </button>
+
+
+            <button
+              class="secondary"
+              onclick="closeCanopy()"
+            >
+
+              Close
+
+            </button>
+
+
+          </div>
+
+
+        </div>
+
+
+
+        <!-- SOIL CONDITION -->
+
+        <div class="card">
+
+
+          <div class="section-title">
+
+            Soil Condition
+
+          </div>
+
+
+          <div class="recommendation">
+
+            Current soil moisture is
+
+            <strong id="moistureText">
+              optimal
+            </strong>.
+
+            The plant does not require
+            immediate watering.
+
+          </div>
+
+
+          <!-- PROGRESS -->
+
+          <div class="progress">
+
+            <div
+              class="progress-fill"
+              id="moistureBar"
+            ></div>
+
+          </div>
+
+
+        </div>
+
+
+
+        <!-- SYSTEM RECOMMENDATION -->
+
+        <div class="card">
+
+
+          <div class="section-title">
+
+            System Recommendation
+
+          </div>
+
+
+          <div class="recommendation">
+
+            🌱
+
+            <strong>
+              Plant is healthy.
+            </strong>
+
+            <br>
+            <br>
+
+            Current environmental conditions
+            are suitable.
+
+            Continue monitoring soil moisture.
+
+          </div>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+
+  </main>
+
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ===================================================== -->
+
+  <script>
+
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+    const canopy =
+      document.getElementById(
+        "canopy"
+      );
+
+
+    const status =
+      document.getElementById(
+        "status"
+      );
+
+
+    const canopyText =
+      document.getElementById(
+        "canopyText"
+      );
+
+
+    const moistureBar =
+      document.getElementById(
+        "moistureBar"
+      );
+
+
+    const moistureText =
+      document.getElementById(
+        "moistureText"
+      );
+
+
+
+    /* =====================================================
+       OPEN CANOPY
+    ===================================================== */
+
+    function openCanopy() {
+
+      canopy.classList.add(
+        "open"
+      );
+
+
+      status.textContent =
+        "OPEN";
+
+
+      canopyText.textContent =
+        "OPEN";
+
+    }
+
+
+
+    /* =====================================================
+       CLOSE CANOPY
+    ===================================================== */
+
+    function closeCanopy() {
+
+      canopy.classList.remove(
+        "open"
+      );
+
+
+      status.textContent =
+        "CLOSED";
+
+
+      canopyText.textContent =
+        "CLOSED";
+
+    }
+
+
+
+    /* =====================================================
+       UPDATE TIME
+    ===================================================== */
+
+    function updateTime() {
+
+      const now =
+        new Date();
+
+
+      document
+        .getElementById(
+          "time"
+        )
+        .textContent =
+
+        now.toLocaleTimeString(
+          [],
+          {
+            hour: "2-digit",
+
+            minute: "2-digit"
+          }
+        );
+
+    }
+
+
+    updateTime();
+
+
+    setInterval(
+      updateTime,
+      1000
+    );
+
+
+
+    /* =====================================================
+       DEMO SENSOR DATA
+       
+       THIS WILL LATER BE REPLACED
+       WITH REAL ESP32 DATA.
+    ===================================================== */
+
+    setInterval(
+      () => {
+
+
+        /* RANDOM DEMO VALUES */
+
+        const moisture =
+
+          Math.floor(
+            Math.random() * 20
+          ) + 65;
+
+
+        const temperature =
+
+          Math.floor(
+            Math.random() * 5
+          ) + 27;
+
+
+        const humidity =
+
+          Math.floor(
+            Math.random() * 10
+          ) + 63;
+
+
+
+        /* UPDATE SENSOR VALUES */
+
+        document
+          .getElementById(
+            "moisture"
+          )
+          .textContent =
+
+          moisture;
+
+
+        document
+          .getElementById(
+            "temperature"
+          )
+          .textContent =
+
+          temperature;
+
+
+        document
+          .getElementById(
+            "humidity"
+          )
+          .textContent =
+
+          humidity;
+
+
+
+        /* UPDATE PROGRESS BAR */
+
+        moistureBar.style.width =
+
+          moisture + "%";
+
+
+
+        /* UPDATE SOIL STATUS */
+
+        if (
+          moisture < 40
+        ) {
+
+          moistureText.textContent =
+            "too dry";
+
+        }
+
+        else if (
+          moisture > 85
+        ) {
+
+          moistureText.textContent =
+            "too wet";
+
+        }
+
+        else {
+
+          moistureText.textContent =
+            "optimal";
+
+        }
+
+
+      },
+
+      5000
+
+    );
+
+
+  </script>
+
+
+</body>
 </html>
-  
