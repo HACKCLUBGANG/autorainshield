@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- saved from url=(0031)https://abmpstest123.run.place/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>SmartPlant Canopy</title>
 
@@ -991,7 +991,7 @@
 
   </style>
 
-</head>
+<script src="chrome-extension://liecbddmkiiihnedobmlmillhodjkdmb/js/recordConsoleEvents.js"></script></head>
 
 
 <body>
@@ -1018,9 +1018,9 @@
 
       <div class="online">
 
-        <div class="online-dot"></div>
+        <div class="online-dot" id="onlineDot"></div>
 
-        ESP32 Online
+        <span id="onlineText">ESP32 Online</span>
 
       </div>
 
@@ -1069,9 +1069,7 @@
 
         Last updated:
 
-        <strong id="time">
-          Just now
-        </strong>
+        <strong id="time">02:53 PM</strong>
 
       </div>
 
@@ -1103,9 +1101,7 @@
 
         <div class="value">
 
-          <span id="moisture">
-            72
-          </span>
+          <span id="moisture">66</span>
 
           <span class="unit">
             %
@@ -1141,9 +1137,7 @@
 
         <div class="value">
 
-          <span id="temperature">
-            29
-          </span>
+          <span id="temperature">28</span>
 
           <span class="unit">
             °C
@@ -1179,9 +1173,7 @@
 
         <div class="value">
 
-          <span id="humidity">
-            68
-          </span>
+          <span id="humidity">67</span>
 
           <span class="unit">
             %
@@ -1268,10 +1260,7 @@
 
           <!-- CANOPY -->
 
-          <div
-            class="canopy-structure open"
-            id="canopy"
-          >
+          <div class="canopy-structure open" id="canopy">
 
 
             <!-- ROOF -->
@@ -1398,10 +1387,7 @@
               </div>
 
 
-              <div
-                class="big-status"
-                id="status"
-              >
+              <div class="big-status" id="status">
 
                 OPEN
 
@@ -1426,19 +1412,14 @@
           <div class="controls">
 
 
-            <button
-              onclick="openCanopy()"
-            >
+            <button onclick="openCanopy()">
 
               Open
 
             </button>
 
 
-            <button
-              class="secondary"
-              onclick="closeCanopy()"
-            >
+            <button class="secondary" onclick="closeCanopy()">
 
               Close
 
@@ -1468,9 +1449,7 @@
 
             Current soil moisture is
 
-            <strong id="moistureText">
-              optimal
-            </strong>.
+            <strong id="moistureText">optimal</strong>.
 
             The plant does not require
             immediate watering.
@@ -1482,10 +1461,7 @@
 
           <div class="progress">
 
-            <div
-              class="progress-fill"
-              id="moistureBar"
-            ></div>
+            <div class="progress-fill" id="moistureBar" style="width: 66%;"></div>
 
           </div>
 
@@ -1581,74 +1557,104 @@
 
 
     /* =====================================================
-       OPEN CANOPY
+       BACKEND CONFIG
+       Fill this in once the backend is deployed (see server.js).
+       This URL is safe to expose in client-side JS — it's just
+       the API's public address, not a secret.
     ===================================================== */
 
-    function openCanopy() {
+    const API_BASE = "http://192.168.31.49:3000";
+    const DEVICE_ID = "SPC-001";
+    const POLL_INTERVAL_MS = 5000;
+    const OFFLINE_AFTER_MS = 60000; // mark offline if no data in this long
 
-      canopy.classList.add(
-        "open"
-      );
+    let lastReceivedAt = null;
 
+    /* =====================================================
+       VISUAL-ONLY CANOPY UPDATE
+       Just updates what's on screen — does not send anything.
+       Called either after a successful command, or when a poll
+       confirms the real device state.
+    ===================================================== */
 
-      status.textContent =
-        "OPEN";
+    function setCanopyVisual(isOpen) {
+      if (isOpen) {
+        canopy.classList.add("open");
+      } else {
+        canopy.classList.remove("open");
+      }
+      status.textContent = isOpen ? "OPEN" : "CLOSED";
+      canopyText.textContent = isOpen ? "OPEN" : "CLOSED";
+    }
 
+    /* =====================================================
+       OPEN / CLOSE BUTTONS
+       Send a real command to the backend, which the ESP32 polls
+       for and acts on. Updates the screen optimistically right
+       away, then the next poll confirms against the real device.
+    ===================================================== */
 
-      canopyText.textContent =
-        "OPEN";
+    async function openCanopy() {
+      setCanopyVisual(true); // optimistic UI update
+      await sendCommand("open");
+    }
 
+    async function closeCanopy() {
+      setCanopyVisual(false); // optimistic UI update
+      await sendCommand("close");
+    }
+
+    async function sendCommand(command) {
+      try {
+        await fetch(`${API_BASE}/api/command`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: DEVICE_ID, command }),
+        });
+      } catch (err) {
+        console.error("Failed to send command:", err);
+      }
     }
 
 
 
     /* =====================================================
-       CLOSE CANOPY
+       UPDATE "LAST UPDATED" — now reflects real data freshness,
+       not just the browser's clock
     ===================================================== */
 
-    function closeCanopy() {
-
-      canopy.classList.remove(
-        "open"
-      );
-
-
-      status.textContent =
-        "CLOSED";
-
-
-      canopyText.textContent =
-        "CLOSED";
-
-    }
-
-
-
-    /* =====================================================
-       UPDATE TIME
-    ===================================================== */
+    const onlineDot = document.getElementById("onlineDot");
+    const onlineTextEl = document.getElementById("onlineText");
 
     function updateTime() {
+      const timeEl = document.getElementById("time");
 
-      const now =
-        new Date();
+      if (!lastReceivedAt) {
+        timeEl.textContent = "No data yet";
+        return;
+      }
 
+      const secondsAgo = Math.floor((Date.now() - lastReceivedAt.getTime()) / 1000);
 
-      document
-        .getElementById(
-          "time"
-        )
-        .textContent =
+      if (secondsAgo < 5) {
+        timeEl.textContent = "Just now";
+      } else if (secondsAgo < 60) {
+        timeEl.textContent = secondsAgo + "s ago";
+      } else {
+        const minutesAgo = Math.floor(secondsAgo / 60);
+        timeEl.textContent = minutesAgo + "m ago";
+      }
 
-        now.toLocaleTimeString(
-          [],
-          {
-            hour: "2-digit",
-
-            minute: "2-digit"
-          }
-        );
-
+      const isStale = (Date.now() - lastReceivedAt.getTime()) > OFFLINE_AFTER_MS;
+      if (isStale) {
+        onlineDot.style.background = "#e6726b";
+        onlineDot.style.boxShadow = "0 0 12px #e6726b";
+        onlineTextEl.textContent = "ESP32 Offline";
+      } else {
+        onlineDot.style.background = "#72e68b";
+        onlineDot.style.boxShadow = "0 0 12px #72e68b";
+        onlineTextEl.textContent = "ESP32 Online";
+      }
     }
 
 
@@ -1663,115 +1669,72 @@
 
 
     /* =====================================================
-       DEMO SENSOR DATA
-       
-       THIS WILL LATER BE REPLACED
-       WITH REAL ESP32 DATA.
+       LIVE SENSOR DATA
+       Polls the backend, which the ESP32 pushes readings to.
+       Falls back gracefully (leaves last known values on screen)
+       if the backend or device is unreachable.
     ===================================================== */
 
-    setInterval(
-      () => {
+    async function fetchTelemetry() {
+      try {
+        const res = await fetch(`${API_BASE}/api/telemetry/latest?device_id=${DEVICE_ID}`);
 
-
-        /* RANDOM DEMO VALUES */
-
-        const moisture =
-
-          Math.floor(
-            Math.random() * 20
-          ) + 65;
-
-
-        const temperature =
-
-          Math.floor(
-            Math.random() * 5
-          ) + 27;
-
-
-        const humidity =
-
-          Math.floor(
-            Math.random() * 10
-          ) + 63;
-
-
-
-        /* UPDATE SENSOR VALUES */
-
-        document
-          .getElementById(
-            "moisture"
-          )
-          .textContent =
-
-          moisture;
-
-
-        document
-          .getElementById(
-            "temperature"
-          )
-          .textContent =
-
-          temperature;
-
-
-        document
-          .getElementById(
-            "humidity"
-          )
-          .textContent =
-
-          humidity;
-
-
-
-        /* UPDATE PROGRESS BAR */
-
-        moistureBar.style.width =
-
-          moisture + "%";
-
-
-
-        /* UPDATE SOIL STATUS */
-
-        if (
-          moisture < 40
-        ) {
-
-          moistureText.textContent =
-            "too dry";
-
+        if (!res.ok) {
+          // 404 = backend is up but no reading has arrived yet; treat as "not online" for now
+          console.warn("No telemetry available yet:", res.status);
+          return;
         }
 
-        else if (
-          moisture > 85
-        ) {
+        const data = await res.json();
 
-          moistureText.textContent =
-            "too wet";
+        lastReceivedAt = new Date(data.receivedAt);
 
+        // ---- soil moisture ----
+        if (typeof data.soil_percent === "number") {
+          document.getElementById("moisture").textContent = data.soil_percent;
+          moistureBar.style.width = data.soil_percent + "%";
+
+          if (data.soil_percent < 40) {
+            moistureText.textContent = "too dry";
+          } else if (data.soil_percent > 85) {
+            moistureText.textContent = "too wet";
+          } else {
+            moistureText.textContent = "optimal";
+          }
         }
 
-        else {
-
-          moistureText.textContent =
-            "optimal";
-
+        // ---- temperature ----
+        if (typeof data.temperature === "number" && data.temperature >= 0) {
+          document.getElementById("temperature").textContent = Math.round(data.temperature);
         }
 
+        // ---- humidity ----
+        if (typeof data.humidity === "number" && data.humidity >= 0) {
+          document.getElementById("humidity").textContent = Math.round(data.humidity);
+        }
 
-      },
+        // ---- canopy state (reconciles with real device, overrides optimistic guess if different) ----
+        if (data.canopy_state === "OPEN" || data.canopy_state === "CLOSED") {
+          setCanopyVisual(data.canopy_state === "OPEN");
+        }
 
-      5000
+        // Note: battery % is not wired here — the current firmware doesn't measure
+        // battery voltage yet, so that card intentionally stays as-is rather than
+        // showing a fabricated number. Wire it up once battery sensing is added.
 
-    );
+        updateTime();
+      } catch (err) {
+        console.error("Failed to fetch telemetry:", err);
+      }
+    }
+
+    fetchTelemetry(); // first load
+    setInterval(fetchTelemetry, POLL_INTERVAL_MS);
 
 
   </script>
 
 
-</body>
-</html>
+
+
+</body></html>
